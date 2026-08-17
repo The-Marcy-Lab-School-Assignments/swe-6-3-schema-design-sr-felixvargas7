@@ -19,9 +19,9 @@ The table below stores data for a library's checkout system. Identify every norm
 
 This table violates the rule of normalization regarding the utilization of atomic values, as the genres section of each row in this table has more than one value per cell.
 
-The table also has a violation of the rule primary key dependency, with there being multiple instances of redundancy and repetition, such as patron information (patron: name, email, id), book information (book: title, author, genre, id), and checkout information (which order belongs to which patron).
+The table also has a violation of the rule of functional dependency, with there being redundancy and repetition in patron information (patron: name, email, id), book information (book: title, author, genre, id), and checkout information (which order belongs to which patron).
 
-To fix this schema, I would separate all this information into different tables, with each table handling a specific dependency. I would start by creating a patron table, which would hold patron id, name, and email. The second table would be for books, holding the book id, title, author. Since there were many genres per book, I would create a third table that holds these genres each in their specific cell. The fourth table would be for checkouts, holding the information of which patron checked out which book using checkout id and patron id. The final table I would create would have the name checked out books, and it would hold the information of which books were checked out for each checkout id.
+To fix this schema, I would separate all this information into different tables, with each table handling a specific dependency. I would start by creating a patron table, which would hold patron id, name, and email. The second table would be for books, holding the book id, title, and author. Since there were many genres per book, I would create a genres table to hold each genre once, and a book_genres table to link books to their genres, since a book can have many genres and a genre can belong to many books. The final table I would create would be for checkouts, holding the checkout id, patron id, and book id to record which patron checked out which book.
 
 ---
 
@@ -44,7 +44,7 @@ In a relational database, a one-to-many relationship with two tables is represen
 What is referential integrity? How does PostgreSQL enforce it, and why does this enforcement determine the order in which you must create — and drop — tables?
 
 **Your answer:**
-Referential integrity refers to a database constraint that ensures relationships are consistent and valid. In PostgreSQL, this is enforced through **foreign key constraints**, which essentially links a column or set of columns in one table to the **primary key** of another table. This means that any tables being referenced must exist before the table that is referencing them. To drop tables, the inverse is true. Tables that are referencing another table must be dropped first because tables must be dropped from least to most dependent; dropping a parent table while a child table is still referencing it would fail with a foreign key constraint.
+Referential integrity is a database constraint that ensures relationships between tables stay consistent and valid. In PostgreSQL, this is enforced through foreign key constraints, which link a column in one table to the primary key of another table. Because of this, a referenced table must exist before you can create a table that references it. The reverse applies when dropping tables: a child (referencing) table must be dropped before its parent (referenced) table, since dropping the parent first would violate the foreign key constraint still held by the child.
 
 ---
 
@@ -53,8 +53,6 @@ Referential integrity refers to a database constraint that ensures relationships
 Why does an association table need a `UNIQUE (col1, col2)` constraint on its two foreign key columns? What specific problem does this prevent, and why wouldn't making each column individually `UNIQUE` solve it?
 
 **Your answer:**
-The `UNIQUE (col1, col2)` constraint in an association table ensures that no two rows can share the same information in each column. This allows for a one to many relationship to occur, meaning that the first column of information can appear many times, and the second column of information can do the same as well, but never both in two different rows.
-
-This problem solves the issue of duplicate relationships. For example: if a `user_table` has a `user_id` and a `book_id`, without using the `UNIQUE` keyword, a user would be able to insert the same data in different rows, resulting in redundant and repetitive data. Additionally, using `UNIQUE` for each column is too strict. Going back to our example, using `UNIQUE` on `book_id` a book can only be favorited by one user, breaking the many-to-many relationship. `UNIQUE(user_id, book_id)` allows for each book and user to appear many times, just not combined twice for different rows.
+The UNIQUE (col1, col2) constraint on an association table ensures that the combination of values in those two columns can't repeat, even though each value on its own can appear many times. This solves the issue of duplicate relationships. For example, if a user_books table has a user_id and a book_id, without this constraint a user would be able to insert the same pair of values in different rows, resulting in a duplicate, redundant relationship. Additionally, making each column individually UNIQUE would be too strict. Going back to our example, using UNIQUE on book_id alone would mean a book could only be favorited by one user total, breaking the many-to-many relationship. UNIQUE (user_id, book_id) allows each user and each book to appear many times, just never as the same pair twice.
 
 ---
