@@ -17,6 +17,12 @@ The table below stores data for a library's checkout system. Identify every norm
 
 **Your answer:**
 
+This table violates the rule of normalization regarding the utilization of atomic values, as the genres section of each row in this table has more than one value per cell.
+
+The table also has a violation of the rule of functional dependency, with there being redundancy and repetition in patron information (patron: name, email, id), book information (book: title, author, genre, id), and checkout information (which order belongs to which patron).
+
+To fix this schema, I would separate all this information into different tables, with each table handling a specific dependency. I would start by creating a patron table, which would hold patron id, name, and email. The second table would be for books, holding the book id, title, and author. Since there were many genres per book, I would create a genres table to hold each genre once, and a book_genres table to link books to their genres, since a book can have many genres and a genre can belong to many books. The final table I would create would be for checkouts, holding the checkout id, patron id, and book id to record which patron checked out which book.
+
 ---
 
 ## Question 2
@@ -25,6 +31,12 @@ Explain the difference between one-to-many relationships and many-to-many relati
 
 **Your answer:**
 
+The difference between a one-to-many relationship and a many-to-many relationship is that a one-to-many relationship refers to when one table can be referenced to many rows in another table, and a many-to-many relationship refers to when many rows in one table can reference many rows in another table.
+
+An example of a one-to-many relationship would be in an online store, where one user may place many orders. In the same scenario, an example of a many-to-many relationship would be how many orders can have many products.
+
+In a relational database, a one-to-many relationship with two tables is represented with a connection from one table to another table, where the first table has a specific row being referenced many times in the second table via a foreign key from the first table. A many-to-many relationship would require a bridge table to successfully showcase this relationship, which creates one row for every connection of each table it is bridging. Instead of cramming many values into one table, you are able to structure the relationship into the bridge table, and both sides are able to appear as many times as needed.
+
 ---
 
 ## Question 3
@@ -32,6 +44,7 @@ Explain the difference between one-to-many relationships and many-to-many relati
 What is referential integrity? How does PostgreSQL enforce it, and why does this enforcement determine the order in which you must create — and drop — tables?
 
 **Your answer:**
+Referential integrity is a database constraint that ensures relationships between tables stay consistent and valid. In PostgreSQL, this is enforced through foreign key constraints, which link a column in one table to the primary key of another table. Because of this, a referenced table must exist before you can create a table that references it. The reverse applies when dropping tables: a child (referencing) table must be dropped before its parent (referenced) table, since dropping the parent first would violate the foreign key constraint still held by the child.
 
 ---
 
@@ -40,5 +53,6 @@ What is referential integrity? How does PostgreSQL enforce it, and why does this
 Why does an association table need a `UNIQUE (col1, col2)` constraint on its two foreign key columns? What specific problem does this prevent, and why wouldn't making each column individually `UNIQUE` solve it?
 
 **Your answer:**
+The UNIQUE (col1, col2) constraint on an association table ensures that the combination of values in those two columns can't repeat, even though each value on its own can appear many times. This solves the issue of duplicate relationships. For example, if a user_books table has a user_id and a book_id, without this constraint a user would be able to insert the same pair of values in different rows, resulting in a duplicate, redundant relationship. Additionally, making each column individually UNIQUE would be too strict. Going back to our example, using UNIQUE on book_id alone would mean a book could only be favorited by one user total, breaking the many-to-many relationship. UNIQUE (user_id, book_id) allows each user and each book to appear many times, just never as the same pair twice.
 
 ---
